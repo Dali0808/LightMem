@@ -104,20 +104,25 @@ messages = [
     {
         "role": "assistant",
         "content": "I'll remember your dog's name.",
-        "time_stamp": "2026-12-01",·
+        "time_stamp": "2026-12-01",
     },
 ]
 
 try:
-    result = lightmem.add_memory(
-        messages=messages,
-        force_segment=True,
-        force_extract=True,
-    )
-    print("提取调用数:", result["api_call_nums"])
-
-    entries = lightmem.embedding_retriever.get_all(with_vectors=False)
-    for entry in entries:
-        print("数据库中的记忆:", entry["payload"]["memory"])
+    if args.action == "write":
+        result = lightmem.add_memory(
+            messages=messages,
+            force_segment=True,
+            force_extract=True,
+        )
+        print("提取调用数:", result["api_call_nums"])
+        for entry in lightmem.embedding_retriever.get_all(with_vectors=False):
+            print("数据库中的记忆:", entry["payload"]["memory"])
+    else:
+        question = "What is the name of my dog?"
+        memories = lightmem.retrieve(question, limit=3)
+        print("检索到的记忆:")
+        for memory in memories:
+            print(memory)
 finally:
     lightmem.embedding_retriever.client.close()
